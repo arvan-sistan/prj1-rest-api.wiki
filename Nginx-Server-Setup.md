@@ -259,6 +259,7 @@ openssl req \
 از شما میخواهد تا موارد موردنیاز را کامل کنید:
 
 </div>
+
 ```
 Country Name (2 letter code) [AU]:IR
 State or Province Name (full name) [Some-State]:Tehran
@@ -284,6 +285,7 @@ openssl req -newkey rsa:2048 -nodes -keyout yahoo-key.pem -x509 -days 365 -out y
 از شما میخواهد تا موارد موردنیاز را کامل کنید:
 
 </div>
+
 ```
 Country Name (2 letter code) [AU]:IR
 State or Province Name (full name) [Some-State]:Tehran
