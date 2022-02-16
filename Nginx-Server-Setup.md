@@ -297,3 +297,102 @@ Email Address []:info@google.com
 ```
 
 <div dir="rtl">
+
+بعد از اجرای دستورهای بالا، به شما ۴ فایل تحویل داده می‌شود:
+
+</div>
+
+```bash
+yahoo-key.pem
+yahoo-crt.pem
+google-crt.pem
+google-key.pem
+```
+
+این فایل ها را به مسیر زیر منتقل کنید:
+
+```bash
+mkdir -p /etc/nginx/certs
+mv yahoo-key.pem yahoo-crt.pem google-crt.pem google-key.pem /etc/nginx/certs
+```
+<br><br>
+
+نوبت به نوشتن کانفیگ nginx میرسد. به مسیر زیر بروید و اولین فایل کانفیگ را بسازید:
+
+```bash
+cd /etc/nginx/conf.d
+touch google.com.conf
+```
+
+توضیح: کانفیگ های nginx را در دایرکتوری بالا قرار میدهیم تا nginx به آنها دسترسی داشته باشد (البته میشود در جاهای دیگر نیز قرار داد. اما توصیه نمیشود).
+هر فایل کانفیگ نیز با پسوند config مشخص شده است.
+
+محتوای درونی فایل `google.com.conf`:
+
+```
+server {
+        listen  80;
+        server_name     google.com;
+   
+        location / {
+                return 302 https://$host$request_uri;
+        }
+}
+
+server {
+
+        listen          443 ssl;
+        server_name     google.com;
+
+        ssl_certificate /etc/nginx/certs/google-crt.pem;
+        ssl_certificate_key /etc/nginx/certs/google-key.pem;
+        
+        ssl_protocols   TLSv1.1 TLSv1.2 TLSv1.3;
+        ssl_ciphers     HIGH:!aNULL:!MD5;
+        
+        error_log       /var/log/nginx/google.com_error.log;
+        access_log      /var/log/nginx/google.com_access.log;
+
+        location / {
+                root    /var/www/google.com;
+                index   index.html;
+        }
+
+        location /phonebook {
+                
+                error_log /var/log/nginx/google_phonebook_error.log;
+                access_log /var/log/nginx/google_phonebook_access.log;
+                
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto "https";
+                proxy_pass http://192.168.0.11:18080/;
+        }
+}
+```
+
+توضیح:
+
+کانفیگ نوشتن برای انجین ایکس همانند کدنویسی با زبان c است. که شما باید همان ساختار را رعایت کنید.
+از این رو برای ساختن کانفیگ جدید از عبارت server استفاده میکنیم.
+در آن مشخص میکنیم که میخواهیم روی پورت 80 به ریکوئست ها گوش دهیم و هرکدام که با عبارت مشخص شده جلوی `server_name` مقارن بود، برای مدیریت در این کانفیگ پردازش شود.
+
+پس از آن گفتیم که وقتی آدرس / یعنی google.com فراخوانی شد، آن را با استتوس کد 302 به آدرس https://google.com منتقل کند.
+
+- استتوس کد 302 به این معناست که آدرس مورد نظر شما به صورت موقتی به آدرس دیگری منتقل شده است.
+
+و این بلاک را میبندیم. هنگامی که میگوییم سایت را به https منتقل کن، یعنی باید روی پورت 443 به جای 80 درخواستها مدیریت شوند.
+پس یک بلاک server جدید باز میکنیم و میگوییم روی پورت 443 به درخواست ها گوش بده و تنظیمات ssl را نیز روی آن اعمال کن.
+
+و آدرس certificate و privatekey مربوط به دامنه google.com را داده ایم.
+
+- سعی شود آدرس دهی برای SSL به صورت کامل انجام شود تا از بروز مشکلات احتمالی جلوگیری شود.
+
+پروتکل های TLS را نیز مشخص میکنیم (البته در حال حاضر دستگاه های معدودی باقی مانده اند که از TLSv1.1 و قدیمیتر استفاده کنند).
+
+عبارت ssl_ciphers هم برای مشخص کردن رمزهای فعال است (اینکه چه حالاتی را میتوان به آن داد، در داکیومنت nginx نوشته شده. ولی تمام این cipherها باید برای openssl قابل درک باشند)
+
+با پارامتر های access_log و error_log میتوان لاگهای مربوط به این دامنه (و کانفیگ) را از جریان اصلی جدا کرد. برای مثال ما در این کانفیگ آن را جدا کرده‌ایم.
+
+---------------------------------------------------------------------------------------------------------------------------
