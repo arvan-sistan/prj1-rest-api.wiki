@@ -165,7 +165,7 @@ Configuration saved to '/root/.s3cfg'
 </div>
 
 ```bash
-s3cmd -c /root/.s3cfg sync /opt/db-backup/ --delete-removed s3://prj1-db-backup
+s3cmd -c /root/.s3cfg sync /opt/db-backup/ --preserve --delete-removed s3://prj1-db-backup
 ```
 <div dir="rtl">
 
@@ -176,6 +176,8 @@ s3cmd -c /root/.s3cfg sync /opt/db-backup/ --delete-removed s3://prj1-db-backup
 - با ساب کامند sync میخواهیم دیتای استوریج را با دیتای لوکال سینک کنیم.
 
 - از سوییچ `--delete-removed` استفاده میکنیم برای اینکه اگر فایلی روی لوکال پاک شده، از روی استوریج هم پاک شود.
+
+- از سوییچ `--preserve` هم برای حفظ تاریخ ساخت فایلها استفاده میکنیم.
 
 - در آخر هم آدرس باکت را میدهیم (که در اینجا، prj1-db-backup است).
 
@@ -211,7 +213,7 @@ echo "$(date +"%Y-%m-%d__%H-%M-%S") ... End Removing Old Files From $MOUNT_POINT
 
 echo "$(date +"%Y-%m-%d__%H-%M-%S") ... Start Syncing With S3" >> /var/log/sync_storage.log
 
-s3cmd -c $CONFIG_PATH sync $MOUNT_POINT --delete-removed s3://$BUCKET_NAME
+s3cmd -c $CONFIG_PATH sync $MOUNT_POINT --preserve --delete-removed s3://$BUCKET_NAME
 
 RESULT=$?
 if [ $RESULT -eq 0 ]; then
