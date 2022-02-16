@@ -314,6 +314,7 @@ service cron restart
 
 <hr>
 
+- https://linux.die.net/man/1/s3cmd
 - https://upcloud.com/community/tutorials/s3cmd-object-storage/
 - https://tecadmin.net/s3cmd-file-sync-with-s3bucket/
 - https://linoxide.com/sync-aws-s3cmd/
