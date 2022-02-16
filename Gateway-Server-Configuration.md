@@ -94,7 +94,7 @@ sudo systemctl enable ntp
 </div>
 
 ```
-# Added By Noorbala7418 (Sistan Team)
+# Added By Sistan Team
 pool pool.ntp.org
 ```
 
