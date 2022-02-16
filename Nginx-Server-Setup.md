@@ -309,7 +309,11 @@ google-crt.pem
 google-key.pem
 ```
 
+<div dir="rtl">
+
 این فایل ها را به مسیر زیر منتقل کنید:
+
+</div>
 
 ```bash
 mkdir -p /etc/nginx/certs
@@ -317,18 +321,24 @@ mv yahoo-key.pem yahoo-crt.pem google-crt.pem google-key.pem /etc/nginx/certs
 ```
 
 <br><br>
+<div dir="rtl">
 
 نوبت به نوشتن کانفیگ nginx میرسد. به مسیر زیر بروید و اولین فایل کانفیگ را بسازید:
+
+</div>
 
 ```bash
 cd /etc/nginx/conf.d
 touch google.com.conf
 ```
+<div dir="rtl">
 
 توضیح: کانفیگ های nginx را در دایرکتوری بالا قرار میدهیم تا nginx به آنها دسترسی داشته باشد (البته میشود در جاهای دیگر نیز قرار داد. اما توصیه نمیشود).
 هر فایل کانفیگ نیز با پسوند config مشخص شده است.
 
 محتوای درونی فایل `google.com.conf`:
+
+</div>
 
 ```
 server {
@@ -372,6 +382,7 @@ server {
         }
 }
 ```
+
 <div dir="rtl">
 
 توضیح:
@@ -402,13 +413,23 @@ server {
 
 </div>
 
+```
+        location / {
+                root    /var/www/google.com;
+                index   index.html;
+        }
+```
+
 ```bash
 mkdir -p /var/www/google.com
 cd /var/www/google.com
 touch index.html
 ```
+<div dir="rtl">
 
 محتوای فایل index.html:
+
+</div>
 
 ```html
 <html>
@@ -443,3 +464,34 @@ touch index.html
         </body>
 </html>
 ```
+
+<div dir="rtl">
+
+و ایندکس مسیر را با `index` مشخص میکنیم.
+
+در بخش دیگری از داکیومنت گفته شده بود که در صورتیکه کاربر، مسیر زیر را صدا زد، باید با Rest API نوشته شده توسط تیم تعامل کند.
+تنظیمی که در nginx داریم، مشابه زیر است.
+
+برای بررسی راحتتر ارتباطات در این بخش (و عیب یابی سریعتر)، لاگ های این قسمت را نیز جدا میکنیم.
+
+در اینجا nginx به عنوان یک واسطه عمل میکند. برنامه rest روی یک سرور دیگر در شبکه پرایوت  اجرا شده و به وسله nginx آن را برای دسترس همگان قرار داده ایم.
+در اینجا برای واسطه قرار دادن nginx از proxy_pass استفاده میکنیم.
+
+چند header مربوط به proxy را نیز ست میکنیم تا اگر در برنامه Rest نیاز به بررسی بود، به راحتی صورت گیرد.
+
+</div>
+
+```
+        location /phonebook {
+                
+                error_log /var/log/nginx/google_phonebook_error.log;
+                access_log /var/log/nginx/google_phonebook_access.log;
+                
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto "https";
+                proxy_pass http://192.168.0.11:18080/;
+        }
+```
+
