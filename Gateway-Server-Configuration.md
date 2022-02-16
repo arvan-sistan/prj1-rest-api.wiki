@@ -189,7 +189,9 @@ vim authorized_keys
 chmod 600 authorized_keys
 ```
 <div dir="rtl">
+
 ### 4. تنظیمات شبکه داخلی 
+
 برای تنظیم IP استاتیک بر روی interface های این سرور باید داخل مسیر  /etc/netplan
 قرار بگیریم و فایل  50-cloud-init.yaml را تغییر دهیم
 برای اطمینان از این فایل بک آپ می‌گیریم 
