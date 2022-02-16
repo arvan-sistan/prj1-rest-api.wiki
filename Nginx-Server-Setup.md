@@ -183,4 +183,111 @@ root@prj1-nginx:~# ntpq -p
 
 سروری که * دارد، همان سروری است که تایم ما با آن در حال ست شدن است.
 
+<hr>
+
+### 4. نوشتن config برای nginx
+
+طبق داکیومنت پروژه، ما باید دو دامنه را روی سرور انجین ایکس میزبانی کنیم: 
+
 </div>
+
+- https://google.com
+- https://yahoo.com
+
+<div dir="rtl">
+ابتدا برای این دو، گواهی SSL بگیریم تا ارتباط بین سایت و کاربر، رمزنگاری شود.
+
+نحوه کار SSL به این صورت است که فایل certificate همانند کلید عمومی عمل میکند. دیتایی که از سمت کاربر ارسال میشود، با کلید عمومی رمز شده است و فقط از طریق کلید خصوصی (که در سرور موجود است) قابل رمزگشایی است. در ادامه، دیتایی که به عنوان response برای کاربر ارسال میشود، با کلید حصوصی رمز میشود و به کمک کلید عمومی در هنگام رسیدن دیتا به دست کاربر، رمزگشایی میشود.
+
+برای ساخت یک گواهی valid که مرورگر آن را معتبر قلمداد کند، باید از authority هایی که در اینترنت هستند کمک بگیرید (با هزینه یا رایگان). گواهی‌ای که ما در اینجا میسازیم،‌ معتبر نیست و به ما در هنگام استفاده ارور میدهد.
+
+- هدف در اینجا یادگیری است.
+
+برای ساخت گواهی از ابزار OpenSSL استفاده میکنیم. برای ساخت گواهی برای google.com:
+
+</div>
+
+```bash
+openssl req \ 
+ -newkey rsa:2048 \ 
+ -nodes \ 
+ -keyout google-key.pem \ 
+ -x509 \ 
+ -days 365 \ 
+ -out google-crt.pem
+```
+
+<div dir="rtl">
+
+توضیح: 
+
+- از ابزار openssl میخواهیم یک cert request بگیریم. چون قصد استفاده از x509 داریم، باید از این ساب کامند به عنوان پیشنیاز استفاده کنیم.
+- که الگوریتم رمزنگاری آن rsa و 2048 بیتی است (که سختتر بتوان هش آن را شکست).
+- عبارت nodes به این منظور استفاده میشود که هنگام استفاده وبسرور از فایل privatekey، نیاز به پسورد نداشته باشد (جهت باز کردن کلید).
+- با سوییچ keyout ما نام فایل کلید خصوصی را مشخص میکنیم.
+- "X.509" یک استاندارد زیرساخت کلید عمومی است که SSL و TLS برای مدیریت کلید و گواهی خود به آن پایبند هستند. ما می خواهیم یک گواهی X.509 جدید ایجاد کنیم، بنابراین از این ساب کامند استفاده می کنیم. در واقع با زدن این ساب کامد، اعلام میکنیم به openssl که قصد ساخت گواهی خود امضا (self-signed certificate) را داریم.
+- مدت زمان اعتبار این گواهی (که 365 روز است).
+- با سوییچ out، نام فایل certificate را مشخص میکنیم.
+
+
+ممکن است توضیحات من درست نباشد. پس عین عبارت انگلیسی را می‌آورم تا ابهامات را رفع کند.
+
+> -   **openssl**: This is the basic command line tool for creating and managing OpenSSL certificates, keys, and other files.
+> -   **req**: This subcommand specifies that we want to use X.509 certificate signing request (CSR) management. The “X.509” is a public
+> key infrastructure standard that SSL and TLS adheres to for its key
+> and certificate management. We want to create a new X.509 cert, so we
+> are using this subcommand.
+> -   **-x509**: This further modifies the previous subcommand by telling the utility that we want to make a self-signed certificate
+> instead of generating a certificate signing request, as would normally
+> happen.
+> -   **-nodes**: This tells OpenSSL to skip the option to secure our certificate with a passphrase. We need Apache to be able to read the
+> file, without user intervention, when the server starts up. A
+> passphrase would prevent this from happening because we would have to
+> enter it after every restart.
+> -   **-days 365**: This option sets the length of time that the certificate will be considered valid. We set it for one year here.
+> -   **-newkey rsa:2048**: This specifies that we want to generate a new certificate and a new key at the same time. We did not create the
+> key that is required to sign the certificate in a previous step, so we
+> need to create it along with the certificate. The  `rsa:2048`  portion
+> tells it to make an RSA key that is 2048 bits long.
+> -   **-keyout**: This line tells OpenSSL where to place the generated private key file that we are creating.
+> -   **-out**: This tells OpenSSL where to place the certificate that we are creating.
+
+از شما میخواهد تا موارد موردنیاز را کامل کنید:
+
+</div>
+```
+Country Name (2 letter code) [AU]:IR
+State or Province Name (full name) [Some-State]:Tehran
+Locality Name (eg, city) []:Tehran
+Organization Name (eg, company) [Internet Widgits Pty Ltd]:Chellekhouneh
+Organizational Unit Name (eg, section) []:sistan
+Common Name (e.g. server FQDN or YOUR name) []:google.com
+Email Address []:info@google.com
+```
+
+<div dir="rtl">
+
+همین پروسه را برای yahoo.com هم باید انجام دهیم:
+
+</div>
+
+```bash
+openssl req -newkey rsa:2048 -nodes -keyout yahoo-key.pem -x509 -days 365 -out yahoo-crt.pem
+```
+
+<div dir="rtl">
+
+از شما میخواهد تا موارد موردنیاز را کامل کنید:
+
+</div>
+```
+Country Name (2 letter code) [AU]:IR
+State or Province Name (full name) [Some-State]:Tehran
+Locality Name (eg, city) []:Tehran
+Organization Name (eg, company) [Internet Widgits Pty Ltd]:Chellekhouneh
+Organizational Unit Name (eg, section) []:sistan
+Common Name (e.g. server FQDN or YOUR name) []:google.com
+Email Address []:info@google.com
+```
+
+<div dir="rtl">
