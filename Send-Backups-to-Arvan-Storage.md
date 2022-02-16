@@ -77,6 +77,8 @@ s3fs prj1-db-backup /opt/db-backup/ -o passwd_file=/etc/s3fs.password -o allow_o
 
 خط زیر را به آن اضافه کنید:
 
+</div>
+
 ```bash
 # Added By Sistan Team
 #s3fs#prj1-db-backup /opt/db-backup fuse _netdev,allow_other,passwd_file=/etc/s3fs-password,url=https://s3.ir-thr-at1.arvanstorage.com 0 0
@@ -104,8 +106,12 @@ mount -a
 
 برای کار با وبسرویس دو ابزار معمولا استفاده میشود:
 
+</div>
+
 - s3cmd
 - mc
+
+<div dir="rtl">
 
 در اینجا ما از s3cmd استفاده می‌کنیم. آن را اول نصب میکنیم:
 
@@ -152,17 +158,148 @@ Save settings? [y/N] y
 Configuration saved to '/root/.s3cfg'
 ```
 
+<div dir="rtl">
 
-
-
-
-
-
-
-
-
+تا اینجا تنظیمات اتصال انجام شد. کامند را جهت تست میزنیم:
 
 </div>
+
+```bash
+s3cmd -c /root/.s3cfg sync /opt/db-backup/ --delete-removed s3://prj1-db-backup
+```
+<div dir="rtl">
+
+توضیح: 
+
+- با سوییچ c، کانفیگ فایل را به آن معرفی میکنیم.
+
+- با ساب کامند sync میخواهیم دیتای استوریج را با دیتای لوکال سینک کنیم.
+
+- از سوییچ `--delete-removed` استفاده میکنیم برای اینکه اگر فایلی روی لوکال پاک شده، از روی استوریج هم پاک شود.
+
+- در آخر هم آدرس باکت را میدهیم (که در اینجا، prj1-db-backup است).
+
+این روش خوب است. اما کافی نیست. نیاز داریم تا اسکریپتی نوشته شود و برای شروع و اتمام پروسه، لاگ نوشته شود:
+
+اسکریپت مدنظر من:
+
+</div>
+
+```bash
+touch /root/s3-syncer.sh
+chmod 744 /root/s3-syncer.sh
+```
+
+<div dir="rtl">
+
+به اسکریپت، پرمیشن اجرا فقط برای سازنده میدهیم.
+
+</div>
+
+```bash
+#!/bin/bash
+
+CONFIG_PATH=/root/.s3cfg
+MOUNT_POINT=/opt/db-backup/
+BUCKET_NAME=prj1-db-backup
+
+echo "$(date +"%Y-%m-%d__%H-%M-%S") ... Start Removing Old Files From $MOUNT_POINT" >> /var/log/sync_storage.log
+
+find $MOUNT_POINT -type f -mtime +5 -delete
+
+echo "$(date +"%Y-%m-%d__%H-%M-%S") ... End Removing Old Files From $MOUNT_POINT" >> /var/log/sync_storage.log
+
+echo "$(date +"%Y-%m-%d__%H-%M-%S") ... Start Syncing With S3" >> /var/log/sync_storage.log
+
+s3cmd -c $CONFIG_PATH sync $MOUNT_POINT --delete-removed s3://$BUCKET_NAME
+
+RESULT=$?
+if [ $RESULT -eq 0 ]; then
+    echo "$(date +"%Y-%m-%d__%H-%M-%S") ... Success Syncing With S3" >> /var/log/sync_storage.log
+else
+    echo "$(date +"%Y-%m-%d__%H-%M-%S") ... ERROR Syncing With S3" >> /var/log/sync_storage.log
+fi
+
+echo "$(date +"%Y-%m-%d__%H-%M-%S") ... End Syncing With S3" >> /var/log/sync_storage.log
+```
+
+<div dir="rtl">
+
+توضیح:
+
+- ابتدا چک میکنیم که اگر فایلی قدیمی‌تر از ۵ روز در میان بک آپها قرار داشته باشد حذف شود.
+- تلاش میکنیم که با استوریج sync شویم. اگر موفقیت آمیز بود، لاگ آن ذخیره میشود. و اگر نبود باز هم لاگ آن ذخیره میشود.
+- لاگ آن نیز در آدرس زیر قرارداده میشود:
+
+</div>
+
+`/var/log/sync_storage.log`
+
+<div dir="rtl">
+
+یکبار اسکریپت را به صورت دستی اجرا کنید و لاگ آن را چک کنید. در صورت موفقیت آمیز بودن، به مرحل بعد (نوشتن کرون جاب) بروید
+
+</div>
+
+### نوشتن cronjob
+
+<div dir="rtl">
+
+ب دلایل مختلف، بهتر است که کرون جاب خود را در فایل `etc/crontab/` قرار ندهید. بلکه شما باید کرون خود را در آدرس زیر درون فایلی جدا قرار دهید:
+
+</div>
+
+`/etc/cron.d/
+
+<div dir="rtl">
+
+ما نیز یک فایل به این منظور میسازیم:
+
+</div>
+
+```bash
+touch /etc/cron.d/arvan-syncer
+```
+
+<div dir="rtl">
+
+و محتوای زیر را درون آن قرار میدهیم:
+
+</div>
+
+```cron
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+# Added By Sistan Team
+# This Cron for syncing with Cloud Storage
+*/20 *  * * *   root    /root/s3-syncer.sh
+```
+
+<div dir="rtl">
+
+توضیح:
+
+- شل اجرا کننده‌ی اسکریپت را مشخص میکنیم.
+- متغیر PATH را ست میکنیم تا به برنامه های باینری دسترسی داشته باشد
+- در نهایت هم زمانبندی را مشخص میکنیم. معنای آن این است که هر 20 دقیقه یکبار، این دستور اجرا شود.
+
+در صورت نیاز به تفسیر، از لینک زیر استفاده کنید:
+
+</div>
+
+https://crontab.guru/
+
+<div dir="rtl">
+
+و در آخر هم با کامند زیر،‌ سرویس کرون را restart میکنیم تا اطمینان حاصل کنیم از اینکه کرون ما رجیستر شده است.
+
+</div>
+
+```bash
+service cron reload
+service cron restart
+```
+
 <hr>
 
 - https://upcloud.com/community/tutorials/s3cmd-object-storage/
