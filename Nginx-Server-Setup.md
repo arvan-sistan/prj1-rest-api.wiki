@@ -308,10 +308,15 @@ yahoo-crt.pem
 google-crt.pem
 google-key.pem
 ```
+
 <hr>
+
 - https://www.digitalocean.com/community/tutorials/how-to-create-a-self-signed-ssl-certificate-for-apache-in-ubuntu-16-04
+
 - https://www.baeldung.com/openssl-self-signed-cert
+
 - https://linuxize.com/post/creating-a-self-signed-ssl-certificate/
+
 - https://stackoverflow.com/questions/10175812/how-to-generate-a-self-signed-ssl-certificate-using-openssl?rq=1
 
 Why Self-Signed Certificate is Invalid?
