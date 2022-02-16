@@ -77,3 +77,94 @@ s3fs prj1-db-backup /opt/db-backup/ -o passwd_file=/etc/s3fs.password -o allow_o
 
 خط زیر را به آن اضافه کنید:
 
+```bash
+# Added By Sistan Team
+#s3fs#prj1-db-backup /opt/db-backup fuse _netdev,allow_other,passwd_file=/etc/s3fs-password,url=https://s3.ir-thr-at1.arvanstorage.com 0 0
+```
+
+<div dir="rtl">
+
+پس از ذخیره فایل، با کامند زیر، آن را mount کنید:
+
+</div>
+
+```bash
+mount -a
+```
+
+<div dir="rtl">
+
+- این روش اشتباه محض است. چون اگر ارتباط با سرور استوریج به هرنحوی قطع شده و سرور اصلی ریبوت شود، در هنگام بوت شدن سعی بر mount کردن این استوریج دارد ولی توانایی آن را ندارد و کل سیستم down میشود (اهمیت سرور به دلیل Gateway بودن آن دوچندان میشود)
+
+- راه حل درست آن است که از api برای ارتباط با S3 استفاده کنیم.
+
+<hr>
+
+### روش درست: استفاده از API
+
+برای کار با وبسرویس دو ابزار معمولا استفاده میشود:
+
+- s3cmd
+- mc
+
+در اینجا ما از s3cmd استفاده می‌کنیم. آن را اول نصب میکنیم:
+
+</div>
+
+```bash
+apt install s3cmd
+```
+
+<div dir="rtl">
+
+و پس از آن، با دستور زیر، کانفیگ جهت اتصال ابزار به استوریج را آماده می‌کنیم:
+
+</div>
+
+```bash
+s3cmd --configure
+```
+<div dir="rtl">
+
+اطلاعات مورد نیاز را مانند نمونه کامل کنید:
+
+</div>
+
+```
+Access Key: <ACCESS_KEY>
+Secret Key: <SECRET_KEY>
+Default Region [US]: # NOTHING
+S3 Endpoint [s3.amazonaws.com]: s3.ir-thr-at1.arvanstorage.com # YOUR STORAGE URL
+DNS-style bucket+hostname:port template for accessing a bucket [%(bucket)s.s3.amazonaws.com]: %(bucket).s3.ir-thr-at1.arvanstorage.com
+Encryption password: # NOTHING
+Path to GPG program [/usr/bin/gpg]: # NOTHING
+Use HTTPS protocol [Yes]: Yes
+HTTP Proxy server name: # NOTHING
+...
+Test access with supplied credentials? [Y/n] Y
+Please wait, attempting to list all buckets...
+Success. Your access key and secret key worked fine :-)
+
+Now verifying that encryption works...
+Success. Encryption and decryption worked fine :-)
+
+Save settings? [y/N] y
+Configuration saved to '/root/.s3cfg'
+```
+
+
+
+
+
+
+
+
+
+
+
+</div>
+<hr>
+
+- https://upcloud.com/community/tutorials/s3cmd-object-storage/
+- https://tecadmin.net/s3cmd-file-sync-with-s3bucket/
+- https://linoxide.com/sync-aws-s3cmd/
