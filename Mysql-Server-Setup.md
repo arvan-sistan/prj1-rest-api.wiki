@@ -167,6 +167,26 @@ etc/init.d/mysql/
 
 <div dir="ltr">
 
+```
+### BEGIN INIT INFO
+# Provides:          mysql
+# Required-Start:    $remote_fs $syslog
+# Required-Stop:     $remote_fs $syslog
+# Should-Start:      $network $time
+# Should-Stop:       $network $time
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Start and stop the mysql database server daemon
+# Description:       Controls the main MySQL database server daemon "mysqld"
+#                    and its wrapper script "mysqld_safe".
+### END INIT INFO
+#
+```
+</div>
+
+
+<div dir="ltr">
+
 > When  run  with  the  defaults  option,  update-rc.d  makes links named
        /etc/rcrunlevel.d/[SK]NNname that point to the script /etc/init.d/name,
        using  runlevel  and  dependency information from the init.d script LSB
