@@ -429,6 +429,14 @@ nginx -t # for config test
 nginx -s reload # for reload
 ```
 
+```
+root@prj1-nginx:/etc/nginx/conf.d# nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+root@prj1-nginx:/etc/nginx/conf.d# nginx -s reload
+root@prj1-nginx:/etc/nginx/conf.d# 
+```
+
 <div dir="rtl">
 
 دستور اولی که در خط بالا گفته ایم، کانفیگ را تست میکند و اگر مشکل داشته باشد ارور میدهد. بهتر است که پس از هربار ادیت فایل های کانفیگ، این دستور را بزنید تا تست شود.
