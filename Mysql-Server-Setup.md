@@ -134,6 +134,58 @@ mysql> FLUSH PRIVILEGES;
 ```
 </div>
 
+#### اضافه کردن جدول phonebook با ویژگی‌های خواسته شده
+
+<div dir="ltr">
+
+```
+CREATE TABLE phonebook(
+	id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+	name varchar(50) NOT NULL,
+	phonenumber varchar(30) NOT NULL,
+	description varchar(100)
+);
+```
+</div>
+
+#### بالا بودن سرویس mysql بعد از ریبوت
+
+<div dir="ltr">
+
+```
+sudo update-rc.d mysql defaults 
+```
+</div>
+با اینکار باعث می‌شویم تا سرویس mysql هنگام بالا آمدن سیستم start شود.
+
+با توجه به runlevel های مختلف سرویس رفتار متفاوتی (شامل start یا stop شدن) خواهد داشت.
+
+با استفاده از گزینه‌ی defaults 
+ذکر می‌کنیم که برای مشخص شدن رفتار این سرویس از هدر فایل 
+etc/init.d/mysql/ 
+استفاده کند.
+
+<div dir="ltr">
+
+> When  run  with  the  defaults  option,  update-rc.d  makes links named
+       /etc/rcrunlevel.d/[SK]NNname that point to the script /etc/init.d/name,
+       using  runlevel  and  dependency information from the init.d script LSB
+       comment header.
+</div>
+
+
+همچنین با توجه به وضعیتی که در runlevel های مختلف خواهد داشت، سافت لینکی از اسکریپت مربوط به آن در فایل /etc/rc[runlevel].d/ به وجود خواهد آمد.
+
+<div dir="ltr">
+
+> update-rc.d  updates  the  System V style init script links /etc/rcrun‐
+       level.d/NNname whose target  is  the  script  /etc/init.d/name.   These
+       links  are  run  by  init when it changes runlevels; they are generally
+       used to start and stop system services such as  daemons. 
+
+</div>
+
+
 <hr>
 
 </div>
