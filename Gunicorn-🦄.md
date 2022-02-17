@@ -44,8 +44,9 @@ accesslog                      = path of access log file
 access_log_format              = format of log record
 errorlog                       = path of error log file
 
-# For running app with this options we can create an config.py file and put them into it
 ```
+
+For running app with this options we can create an config.py file and put them into it
 
 ```py
 # config.py
