@@ -236,8 +236,11 @@ echo "" >> $log_file
 echo "$(date +"%Y-%m-%d_%I-%M"): start backuping phase1 and wp" >> $log_file
 name="bm-$(date +"%Y-%m-%d_%I-%M")"
 mysqldump --defaults-file=/home/ubuntu/.my.cnf --databases phase1 wp > $dir/$name.sql 2>> $log_file
+
 echo "file ${name} created" >> $log_file
+
 echo "$(date +"%Y-%m-%d_%I-%M"): end backup" >> $log_file
+
 echo "$(date +"%Y-%m-%d_%I-%M"): start syncing" >> $log_file
 rsync -a --delete /home/ubuntu/mysql-backups/ ubuntu@192.168.0.12:/opt/db-backup 2>> $log_file
 echo "$(date +"%Y-%m-%d_%I-%M"): end syncing" >> $log_file
