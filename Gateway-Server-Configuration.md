@@ -177,11 +177,10 @@ interface
 
 </div>
 
-
-| Interface        | MAC Address    |    Gateway IP        |      Subnet     |
-| ------------- |:-----------------:| --------------------:|----------------:|
-| eth1          | fa:16:3e:55:62:20 | 192.168.1.12         | 192.168.1.0/24
-| eth2          | fa:16:3e:ad:1a:67 | 192.168.0.12         | 192.168.1.0/24
+| Network  | Interface | MAC Address        |Gateway IP     |Subnet         |
+|:--------:|: ---------:|:-----------------:| :------------:|:-------------:|
+|  MySQL   | eth1       | fa:16:3e:55:62:20 | 192.168.1.12  | 192.168.1.0/24|
+|  REST    | eth2       | fa:16:3e:ad:1a:67 | 192.168.0.12  | 192.168.1.0/24|
 
 <div dir="rtl">
 پس نیاز داریم تا برای این 
@@ -244,25 +243,34 @@ resolvconf.service
 را به صورت خودکار فعال ‌می‌کند ما برای اطمینان از اینکه پس از ریبوت سرور از کانفیگ مورد نظر ما را تنظیم کند
 کامند‌های زیر را اجرا می‌کنم.
 </div>
+
 ```bash
+
 $ sudo systemctl start resolvconf.service
 $ sudo systemctl enable resolvconf.service
+
 ```
+
 <div dir="rtl">
 اکنون در مسیر زیر 
 DNS
 های مورد نظر را قرار می‌دهیم.
+
 </div>
+
 ```bash
+
 $ vi /etc/resolvconf/resolv.conf.d/head
 
 nameserver 1.1.1.1
 nameserver 8.8.8.8
 nameserver 3.3.3.3
 nameserver 4.2.2.4
+
 ```
 
 <div dir="rtl">
+
 پس از ذخیره تغییرات و ری‌استارت کردن سرویس‌ مورد نظر
 DNS
 ها در فایل
@@ -270,11 +278,111 @@ DNS
 به صورت دائمی قرار می‌گیرند و پس از 
 reboot
 نیز پابرجا هستند
+
 </div>
-‍‍```bash
+
+```bash
+
 $ sudo systemctl restart resolvconf.service
 $ sudo systemctl restart systemd-resolved.service
 ```
+
+<hr>
+<div dir="rtl">
+
+### 5. مدیریت ترافیک Gateway
+از آنجا که دو سرور rest و MySQL
+تنها دارای IP
+استاتیک هستند
+و به اینترنت دسترسی ندارند
+به کمک iptables
+مسیری را برای ssh  زدن به این سرور‌ها فراهم می‌کنیم
+از طرفی اگر این دو سرور درخواستی به شبکه‌‌ای غیر از شبکه‌های داخلی داشته باشند
+باید آن‌ها را از طریق  gateway به بیرون از شبکه داخلی هدایت کنیم.
+
+- ####  هدایت SSH
+
+اگر کاربر به پورت 3022 سرور 
+gateway درخواست ssh بزند
+او را به پورت 22 سرور 
+rest
+با آی‌پی
+192.168.0.11
+هدایت می‌کنیم
+
+و همچنین پورت 3122 را به پورت 22 آی پی 192.168.1.11 که در شبکه خصوصی  MySQL قرار دارد
+هدایت می کنیم.
+
+برای این کار به کمک iptables 
+rule 
+های زیر را نتظیم می کنیم.
+
+</div>
+
+```bash
+iptables -t nat -I PREROUTING -p tcp -d 188.121.121.148 --dport 3022 -j DNAT --to-destination 192.168.0.11:22
+
+iptables -t nat -I PREROUTING -p tcp -d 188.121.121.148 --dport 3122 -j DNAT --to-destination 192.168.1.11:22
+
+```
+
+<div dir="rtl">
+
+- ####  هدایت ترافیک‌ها
+
+گروهی از دستورات iptables در 
+home
+کابر
+root درون یک فایل bash 
+قرار گرفته است.
+پس از تنظیم این rule ها
+ارتباط دو طرفه بین سرور 
+REST
+و 
+MySQL 
+قرار می‌شود
+همچنین هر دو سرور دسترسی به اینترنت دارند.
+
+این دستورات را بررسی می‌کنیم
+
+برای یاد آوری ابتدا جدول interface و شبکه‌ ها را مرور ‌میکنیم.
+</div>
+
+
+
+| Network  | Interface | MAC Address        |Gateway IP     |Subnet         |
+|:--------:|: ---------:|:-----------------:| :------------:|:-------------:|
+|  MySQL   | eth1       | fa:16:3e:55:62:20 | 192.168.1.12  | 192.168.1.0/24|
+|  REST    | eth2       | fa:16:3e:ad:1a:67 | 192.168.0.12  | 192.168.1.0/24|
+
+
+```bash
+
+$ iptables -t filter -I FORWARD -s 192.168.0.0/24 -d 192.168.1.0/24 -i eth2 -o eth1 -j ACCEPT
+$ iptables -t filter -A FORWARD -s 192.168.1.0/24 -d 192.168.0.0/24 -i eth1 -o eth2 -m state --state ESTABLISHED,RELATED -j ACCEPT 
+$ iptables -t nat -A POSTROUTING  -o eth1 -j MASQUERADE 
+
+```
+<div dir="rtl">
+- خط اول پکت‌هایی که از 
+eth2
+می‌آیند 
+(
+یعنی از از سرور
+REST
+)
+از ساب نت 
+192.168.1.0/24
+هستند و 
+Destination
+آنها ساب‌نت
+192.168.0.0/24
+است را به 
+اینترفیس 
+eth1
+فوروارد می کند
+</div>
+
 
 
 
