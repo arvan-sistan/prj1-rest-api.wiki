@@ -116,81 +116,10 @@ systemctl restart ntp
 
 <div dir="rtl">
 
-### 3. کانفیگ sshd
-برای اینکه سرویس ssh در سرور امن باش فایل sshd_config را در مسیر مورد نظر کانفیگ می‌کنیم
-
-برخی از آنها باید تغییر کنند و برخی را باید uncomment کنیم.
-
-</div>
-
-```bash
-sudo su - # change user to root
-vi /etc/ssh/sshd_config
-
-```
-```bash
-# This is the sshd server system-wide configuration file.  See
-# sshd_config(5) for more information.
-
-# This sshd was compiled with PATH=/usr/bin:/bin:/usr/sbin:/sbin
-
-# The strategy used for options in the default sshd_config shipped with
-# OpenSSH is to specify options with their default value where
-# possible, but leave them commented.  Uncommented options override the
-# default value.
-
-
-Include /etc/ssh/sshd_config.d/*.conf
-Port 22
-SyslogFacility AUTH
-LogLevel INFO
-LoginGraceTime 2m
-PermitRootLogin without-password
-MaxAuthTries 4
-MaxSessions 4
-PasswordAuthentication no
-PermitEmptyPasswords no
-
-# Change to yes to enable challenge-response passwords (beware issues with
-# some PAM modules and threads)
-ChallengeResponseAuthentication no
-
-# Kerberos options
-KerberosAuthentication no
-
-
-# GSSAPI options
-GSSAPIAuthentication no
-
-UsePAM yes
-
-AllowAgentForwarding no
-AllowTcpForwarding no
-GatewayPorts no
-X11Forwarding yes
-PrintMotd no
-
-UseDNS no
-AcceptEnv LANG LC_*
-Subsystem sftp  /usr/lib/openssh/sftp-server
-
-```
 
 <div dir="rtl">
-برای اینکه کاربرها اجازه دسترسی به سرور از طریق ssh را داشته باشند باید کلید‌های آنها را در فایل زیر قرار دهیم:
 
-در دستور آخر فایل مورد نظر را readable و writable می‌کنیم.
-</div>
-
-```bash
-cd /home/ubuntu/
-cd .ssh/
-vim authorized_keys 
-chmod 600 authorized_keys
-```
-<div dir="rtl">
-
-### 4. تنظیمات شبکه داخلی 
+### 3. تنظیمات شبکه داخلی 
 
 برای تنظیم IP استاتیک بر روی interface های این سرور باید داخل مسیر  /etc/netplan
 قرار بگیریم و فایل  50-cloud-init.yaml را تغییر دهیم
