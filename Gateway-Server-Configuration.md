@@ -133,11 +133,14 @@ vim 50-cloud-init.yaml
 ```
 
 <div dir="rtl">
+
 فایل مورد نظر ابتدا به شکل زیر است:
+
 </div>
 
 
 ```bash
+
 # This file is generated from information provided by the datasource.  Changes
 # to it will not persist across an instance reboot.  To disable cloud-init's
 # network configuration capabilities, write a file
