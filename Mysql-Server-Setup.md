@@ -122,6 +122,19 @@ sudo mysql_secure_installation
 sudo mysql
 ```
 </div>
+همچنان می‌توانید به عنوان یوزر روت در mysql لاگین کنید.
+
+برای عوض کردن این وضعیت به عنوان یوزر روت در mysql از این دستور استفاده کردیم:
+
+<div dir="ltr">
+
+```
+mysql> ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'very_strong_password';
+mysql> FLUSH PRIVILEGES;
+```
+</div>
+
+<hr>
 
 </div>
 
