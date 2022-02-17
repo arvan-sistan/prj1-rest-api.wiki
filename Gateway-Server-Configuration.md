@@ -321,10 +321,9 @@ rule
 
 ```bash
 iptables -t nat -I PREROUTING -p tcp -d 188.121.121.148 --dport 3022 -j DNAT --to-destination 192.168.0.11:22
-iptables -t nat -I POSTROUTING -p tcp -d 192.168.0.0/24 -j SNAT --to-source 192.168.0.12
 
 iptables -t nat -I PREROUTING -p tcp -d 188.121.121.148 --dport 3122 -j DNAT --to-destination 192.168.1.11:22
-iptables -t nat -I POSTROUTING -p tcp -d 192.168.1.0/24 -j SNAT --to-source 192.168.1.12
+
 ```
 
 <div dir="rtl">
@@ -355,6 +354,12 @@ MySQL
 | REST    | eth2      | fa:16:3e:ad:1a:67 | 192.168.0.12 | 192.168.0.0/24 |
 
 
+<div dir="rtl">
+
+### هدایت پکت‌ها از سرور REST به سرور MySQL
+</div>
+
+
 ```bash
 
 $ iptables -t filter -I FORWARD -s 192.168.0.0/24 -d 192.168.1.0/24 -i eth2 -o eth1 -j ACCEPT
@@ -364,7 +369,7 @@ $ iptables -t nat -A POSTROUTING  -o eth1 -j MASQUERADE
 ```
 <div dir="rtl">
 
-- خط اول پکت‌هایی که از 
+- خط اول: پکت‌هایی که از 
 eth2
 می‌آیند 
 (
@@ -382,7 +387,21 @@ eth1
 
 
 
-- خط دوم به پکت‌های 
+- خط دوم:  پکت‌های که از سابنت  192.168.1.0/24 به  سابنت 192.168.0.0/24 از اینترفیس 
+eth1 به eth2 می‌روند و 
+وضعیت پکت به صورت 
+ESTABLISHED
+یا 
+RELATED باشد را هدایت می‌کند و بلاک نمی‌کند.
+
+
+- خط سوم: 
+در جدول
+NAT
+به صورت خودکار مسیریابی پکت را برای رفت و برگشت آن از 
+interface
+مورد نظر یعنی eth1
+خارج می شود را انجام می‌دهد.
 
 
 </div>
@@ -391,6 +410,8 @@ eth1
 
 
 <div dir="rtl">
+
+### هدایت پکت‌های سرور  REST به اینترنت
 </div>
 
 
@@ -406,11 +427,28 @@ $ iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 
 <div dir="rtl">
 
-- خط اول 
+- هدایت بقیه پکت‌ها از اینترفیس 
+eth2 
+یعنی
+سرور REST
+به خارج از شبکه داخلی (اینترنت)
 
-- خط دوم
+-  اجازه برگشت پاسخ پکت‌هایی که از اینترفیس
+eth2 
+ارسال شده اند و برقراری connection
 
-- خط سوم
+- 
+NAT
+به صورت خودکار مسیریابی پکت را برای رفت و برگشت آن از 
+interface
+مورد نظر یعنی eth2
+خارج می شود را انجام می‌دهد.
+
+
+
+
+### هدایت پکت‌ها از MySQL به سرور REST
+
 
 </div>
 
@@ -425,14 +463,14 @@ $ iptables -t filter -A FORWARD -s 192.168.0.0/24 -d 192.168.1.0/24  -i eth2 -o 
 
 
 <div dir="rtl">
+مانند بخش اول است اما مقصد و مبدا ها تغییر می‌کند.
+<br>
+</br>
 
-- خط اول 
 
-- خط دوم
-
-- خط سوم
-
+###  هدایت پکت‌های سرور MySQL  به اینترنت
 </div>
+
 
 
 ```bash
@@ -447,10 +485,19 @@ $ iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 
 <div dir="rtl">
 
-- خط اول 
+همانند بخش دوم اما از اینترفیس eth1  که به شبکه داخلی MySQL مربوط است.
 
-- خط دوم
 
-- خط سوم
+
+### لینک‌های مفید در طراحی Gateway
 
 </div>
+
+- [Configure Network Interface Cards](https://www.thomaslaurenson.com/blog/2018-07-05/building-an-ubuntu-linux-gateway/#configure-network-interface-cards)
+
+- [Setting up a Linux gatewayrouter](https://monoinfinito.wordpress.com/series/setting-up-a-linux-gatewayrouter-a-guide-for-non-network-admins/) 
+
+- [Installing and configuring a Linux gateway](https://www.techrepublic.com/article/installing-and-configuring-a-linux-gateway/)
+
+- [How can I use Linux as a Gateway](https://unix.stackexchange.com/questions/222054/how-can-i-use-linux-as-a-gateway)
+
