@@ -63,7 +63,7 @@ network:
 
 توضیحات روندهای طی شده روی این فایل را می‌توانید از
 [اینجا](https://github.com/arvan-sistan/prj1-rest-api/wiki/Nginx-Server-Setup#%D8%B3%D8%AA-%DA%A9%D8%B1%D8%AF%D9%86-%D8%A2%DB%8C%D9%BE%DB%8C-%D8%AF%D8%A7%D8%AE%D9%84%DB%8C)
-بخوانید با این تفاوت که سرور mysql نیازی به nameserver ندارد.
+بخوانید با این تفاوت که سرور mysql نیازی به nameserver تعریف شده داخل خودش ندارد.
 
 <hr>
 
@@ -277,6 +277,47 @@ PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
 ```
 </div>
 در نتیجه اسکریپت نوشته شده هر سه ساعت یکبار توسط یوزر روت اجرا می‌شود.
+
+<hr>
+
+### امن کردن سرور توسط iptables
+
+سروری که سرور mysql با آن در ارتباط است gateway است و دسترسی‌ها برای بقیه‌ی موارد باید بسته شود.
+
+برای بستن دسترسی بقیه‌ی موارد به دیتابیس که بصورت دیفالت روی پورت 3306 گوش می‌کند به این صورت عمل می‌کنیم:
+
+
+<div dir="ltr">
+
+```
+iptables -I INPUT -p tcp --dport 3306 -s 192.168.1.12 -j ACCEPT
+
+```
+</div>
+
+همچنین برای اعمال قوانین دیگر مورد نیاز هم از دستورات زیر استفاده می‌کنیم:
+
+<div dir="ltr">
+
+```
+iptables -I INPUT -p tcp --dport 22 -j ACCEPT
+iptables -I INPUT -p icmp -j ACCEPT
+iptables -I INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+iptables -A INPUT -j DROP
+
+```
+</div>
+
+* دستور اول:
+تمام درخواست‌هایی که روی پورت 22 (پورت مربوط به ssh) می‌آیند را از این سد رد کن. توجه کنید که بدلیل استفاده از ssh-key دسترسی ssh از این طریق محدود شده است.
+* دستور دوم:
+
+* دستور سوم:
+
+* دستور چهارم:
+با این دستور تمام حالت‌هایی که توسط ۴ دستور بالایی آن پوشش داده نمی‌شوند محدود می‌شوند ( DROP می‌شوند).
+
+<hr>
 
 </div>
 
