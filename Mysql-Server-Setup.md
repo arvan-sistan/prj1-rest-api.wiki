@@ -208,5 +208,75 @@ etc/init.d/mysql/
 
 <hr>
 
+### ۴. بک‌آپ گیری
+
+لازم است از دو دیتابیس wp و phase1 هر سه ساعت یک بار بک‌آپ گرفته شود. برای این کار باید کرون جابی تعریف شود تا هر سه ساعت یک بار اسکریپتی که بک‌آپ می‌گیرد اجرا شود.
+
+<div dir="ltr">
+
+```
+# backup-cron.sh file
+#!/bin/bash
+
+dir=/home/ubuntu/mysql-backups
+num=$(ls -l $dir/bm-*.sql 2>/dev/null | wc -l)
+
+
+if [ $num -ge 5 ]
+then
+	ls -t $dir/bm-*.sql | sed -e '1,4d' | xargs -d '\n' rm
+
+	num=5
+else
+	let num=$num+1
+fi
+
+log_file=$dir/../log-backup-db.log
+echo "" >> $log_file
+echo "$(date +"%Y-%m-%d_%I-%M"): start backuping phase1 and wp" >> $log_file
+name="bm-$(date +"%Y-%m-%d_%I-%M")"
+mysqldump --defaults-file=/home/ubuntu/.my.cnf --databases phase1 wp > $dir/$name.sql 2>> $log_file
+echo "file ${name} created" >> $log_file
+echo "$(date +"%Y-%m-%d_%I-%M"): end backup" >> $log_file
+echo "$(date +"%Y-%m-%d_%I-%M"): start syncing" >> $log_file
+rsync -a --delete /home/ubuntu/mysql-backups/ ubuntu@192.168.0.12:/opt/db-backup 2>> $log_file
+echo "$(date +"%Y-%m-%d_%I-%M"): end syncing" >> $log_file
+
+date >> $dir/../log-backup-db.log
+
+```
+</div>
+
+با این کار اگر بیشتر مساوی ۵ فایل بک‌آپ در فایل مورد نظر وجود داشته باشد، تنها ۴ فایل با mtime نزدیکتر را نگه می‌دارد و بقیه را دیلیت می‌کند و سپس از دیتابیس بک‌آپ گرفته و آن را به محل خواسته شده در سرور گیت وی می‌فرستد.
+همچنین جهت امنیت بیشتر پسورد و یوزرنیم یوزری که با آن از دیتابیس‌ها بک‌اپ می‌گیریم در فایل .my.cnf وجود دارد و دسترسی‌های آن محدود شده است تا کسی نتواند به آن دسترسی داشته باشد.
+
+
+<div dir="ltr">
+
+```
+sudo chmod 600 .my.cnf
+sudo chmod 744 backup-cron.sh
+
+```
+</div>
+
+لاگ اجرای این اسکریپت هم در فایل log-backup-db.log ریخته خواهد شد.
+
+#### تعریف کرون جاب مورد نیاز
+
+برای این کار در پوشه‌ی /etc/cron.d/، فایلی با نام backup-db.sh می‌سازیم. محتویات این فایل در ادامه آمده است.
+
+<div dir="ltr">
+
+```
+# backup-db.sh file
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+9 */3 * * *   root source /home/ubuntu/backup-cron.sh
+
+```
+</div>
+در نتیجه اسکریپت نوشته شده هر سه ساعت یکبار توسط یوزر روت اجرا می‌شود.
+
 </div>
 
