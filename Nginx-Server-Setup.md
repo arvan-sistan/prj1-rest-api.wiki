@@ -1,17 +1,6 @@
 
 <div dir="rtl">
 
-مواردی که به ترتیب در مورد آنها صحبت خواهیم کرد:
-
-- آپدیت اولیه و تغییر رمزعبور
-- نصب nginx
-- نصب ntp و تنظیم timezone سیستم
-- نوشتن config برای nginx
-- ساخت SSL certificate
-- نصب و تنظیمات لازم برای فایروال IPTABLES
-
-<hr>
-
 ### آپدیت اولیه
 
 در ابتدای امر که سرور رو تحویل گرفتیم و پسورد سرور را (هم یوزر روت و هم یوزر ubuntu) عوض کردیم، بهتره که یک upgarde انجام بشه تا نرم افزارهایی که روی سیستم نصب شدند، به جدیدترین (و پایدارترین) نسخه خودشون آپگرید بشن.
@@ -565,4 +554,168 @@ Chain OUTPUT (policy ACCEPT)
 target     prot opt source               destination         
 root@prj1-nginx:~# 
 
+```
+
+<div dir="rtl">
+
+### ست کردن آیپی داخلی
+
+طبق نقشه ای که در داکیومنت رسم شده بود، سرور nginx به عنوان reverse_proxy باید از طریق شبکه داخلی با سرورهای مرتبط دیتا رد و بدل کند. پس شبکه ای داخلی باید بین سرورها ایجاد شود. از طریق پنل آروان شبکه ای با نام Rest_Net ایجاد کنید و حتما Port_Security ابرک های موجود در آن را خاموش کنید.
+
+_مهمترین نکته حین ساخت شبکه پرایوت،‌همین بخش Port Security است که حتی در داکیومنتهای خود آروان هم اشاره نشده است!_
+
+پس از انجام اینکار به شما یک مک آدرس داده میشود. شما باید آن را در تنظیمات موردنظر اعمال کنید. پس آن را ذخیره کنید.
+
+به سراغ سرور بروید. به آدرس زیر رفته از فایل 50-cloud-init.yml کپی بگیرید.
+
+</div>
+
+```bash
+sudo su -
+cd /etc/netplan
+cp 50-cloud-init.yaml 50-cloud-init.yaml.bak
+vim 50-cloud-init.yaml
+```
+
+<div dir="rtl">
+
+در صورتی که ابرک را حین ساخت به شبکه اضافه کنید، فایل چنین ساختاری دارد:
+
+</div>
+
+```yml
+# This file is generated from information provided by the datasource.  Changes
+# to it will not persist across an instance reboot.  To disable cloud-init's
+# network configuration capabilities, write a file
+# /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg with the following:
+# network: {config: disabled}
+network:
+    version: 2
+    ethernets:
+        eth0:
+            dhcp4: true
+            match:
+                macaddress: fa:16:3e:0c:d4:c5
+            mtu: 1500
+            set-name: eth0
+        eth1:
+            dhcp4: true
+            match:
+                macaddress: fa:16:3e:dc:3a:5d
+            mtu: 1442
+            set-name: eth1
+```
+
+<div dir="rtl">
+
+اما اگر بعد از ساخت ابرک، آن را به شبکه اضافه کنید، چنین محتوایی دارد:
+
+</div>
+
+```yml
+# This file is generated from information provided by the datasource.  Changes
+# to it will not persist across an instance reboot.  To disable cloud-init's
+# network configuration capabilities, write a file
+# /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg with the following:
+# network: {config: disabled}
+network:
+    version: 2
+    ethernets:
+        eth0:
+            dhcp4: true
+            match:
+                macaddress: fa:16:3e:0c:d4:c5
+            mtu: 1500
+            set-name: eth0
+```
+
+<div dir="rtl">
+
+تفاوت این دو حالت در این است که اگر شما حین ساخت ابرک، آن را به شبکه اضافه کرده باشید، مک آدرس کارت شبکه هم در اینجا نوشته میشود. در حالت دیگر، باید به صورت دستی آن را اضافه کنید. اما در کلیت کار فرق خاصی ایجاد نمیکند.
+
+اینترفیس eth0 برای اتصال به آیپی پابلیک است. پس با آن کاری نداریم و به حالت پیشفرض قرار میدهیم. باید eth1 را طبق ساختار زیر بنویسید:
+
+</div>
+
+```yml
+        eth1:
+            dhcp4: false
+            addresses:
+                - 192.168.0.10/24
+            nameservers:
+                addresses: 
+                    - 2.2.2.2
+            match:
+                macaddress: fa:16:3e:54:c5:ef
+            mtu: 1442
+            set-name: eth1
+```
+
+<div dir="rtl">
+
+توضیح:
+
+- ابتدا dhcp را غیرفعال میکنیم تا آيپی ثابت را به سرور اختصاص دهیم.
+
+- با کلید addresses، میتوانیم به صورت لیستی یا آرایه ای آیپی (یا آیپی های) لازم را اختصاص دهیم.
+
+- برای ست کردن DNS هم از کلید nameservers کمک میگیریم. در داکیومنت قید شده بود که باید 2.2.2.2 را به عنوان DNS به سیستم معرفی کنیم.
+
+- بخش match را برای این استفاده میکنیم تا مک آدرس را به اینترفیس معرفی کنیم.
+
+- از mtu برای تعیین بزرگترین سایزی که یک پکت در نتورک میتواند داشته باشد استفاده میکنیم.\
+
+- نام آن را نیز eth1 قرار میدهیم.
+
+بعد از ذخیره فایل، با دستور زیر میتوانید چک کنید که خطای فاصله‌گذاری یا سینتکسی در yml نداشته باشید.
+
+</div>
+
+```bash
+netplan generate
+```
+
+<div dir="rtl">
+
+در صورتی که ارور نداد، دستور بعدی را بزنید تا تنظیمات اعمال شود:
+
+</div>
+
+```bash
+netplan apply
+```
+
+<div dir="rtl">
+
+پس از اعمال، با دستور `ifconfig` میتوانید نتیجه را ملاحظه کنید:
+
+</div>
+
+```
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 188.121.122.228  netmask 255.255.252.0  broadcast 188.121.123.255
+        inet6 fe80::f816:3eff:fe0c:d4c5  prefixlen 64  scopeid 0x20<link>
+        ether fa:16:3e:0c:d4:c5  txqueuelen 1000  (Ethernet)
+        RX packets 743042  bytes 45168559 (45.1 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 5103  bytes 2865237 (2.8 MB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+eth1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1442
+        inet 192.168.0.10  netmask 255.255.255.0  broadcast 192.168.0.255
+        inet6 fe80::f816:3eff:fe54:c5ef  prefixlen 64  scopeid 0x20<link>
+        ether fa:16:3e:54:c5:ef  txqueuelen 1000  (Ethernet)
+        RX packets 1868  bytes 2335163 (2.3 MB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 1922  bytes 375941 (375.9 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)
+        RX packets 5268  bytes 402297 (402.2 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 5268  bytes 402297 (402.2 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 ```
