@@ -328,8 +328,42 @@ iptables -t nat -I PREROUTING -p tcp -d 188.121.121.148 --dport 3122 -j DNAT --t
 
 <div dir="rtl">
 
-- ####  هدایت ترافیک‌ها
+- ###  هدایت ترافیک‌ها
 
+
+
+
+### فعال کردن Packet forwarding برای IPv4
+
+برای فعال کردن پکت فورواردینگ چند روش وجود دارد، از آنجا که ما‌ می‌خواهیم تغییرات به صورت پایدار باشد فایل مورد نظر را تغییر می‌دهیم:
+
+
+</div>
+
+```bash
+$ vim /etc/sysctl.conf 
+
+```
+
+<div dir="rtl">
+
+در این فایل 
+net.ipv4.ip_forward را
+برابر با 1  قرار می دهیم.
+
+
+</div>
+
+```bash
+...
+# Uncomment the next line to enable packet forwarding for IPv4
+net.ipv4.ip_forward=1
+...
+
+```
+<div dir="rtl">
+
+---
 گروهی از دستورات iptables در 
 home
 کابر
@@ -356,7 +390,7 @@ MySQL
 
 <div dir="rtl">
 
-### هدایت پکت‌ها از سرور REST به سرور MySQL
+#### هدایت پکت‌ها از سرور REST به سرور MySQL
 </div>
 
 
@@ -411,7 +445,7 @@ interface
 
 <div dir="rtl">
 
-### هدایت پکت‌های سرور  REST به اینترنت
+#### هدایت پکت‌های سرور  REST به اینترنت
 </div>
 
 
@@ -447,7 +481,7 @@ interface
 
 
 
-### هدایت پکت‌ها از MySQL به سرور REST
+#### هدایت پکت‌ها از MySQL به سرور REST
 
 
 </div>
@@ -468,7 +502,7 @@ $ iptables -t filter -A FORWARD -s 192.168.0.0/24 -d 192.168.1.0/24  -i eth2 -o 
 </br>
 
 
-###  هدایت پکت‌های سرور MySQL  به اینترنت
+####  هدایت پکت‌های سرور MySQL  به اینترنت
 </div>
 
 
