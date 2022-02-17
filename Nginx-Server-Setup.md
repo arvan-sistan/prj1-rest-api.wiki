@@ -529,3 +529,40 @@ iptables -t filter -I INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 ```bash
 iptables-save > /etc/iptables/rules.v4
 ```
+
+<div dir="rtl">
+
+تنظیمات ذخیره شد. برای دیدن آنها میتوانید از دستور زیر کمک بگیرید:
+
+</div>
+
+
+```bash
+iptables -t filter -nL --line-numbers
+```
+
+<div dir="rtl">
+
+نمونه ای از این دستور:
+
+</div>
+
+```
+root@prj1-nginx:~# iptables -t filter -nL
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination         
+ACCEPT     icmp --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED
+ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:443
+ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:80
+ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:22
+DROP       all  --  0.0.0.0/0            0.0.0.0/0           
+
+Chain FORWARD (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain OUTPUT (policy ACCEPT)
+target     prot opt source               destination         
+root@prj1-nginx:~# 
+
+```
