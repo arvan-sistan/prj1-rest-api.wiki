@@ -465,8 +465,8 @@ server {
         
         client_max_body_size 100M;
         
-        ssl_certificate /etc/nginx/certs/yahoo.com.crt;
-        ssl_certificate_key /etc/nginx/certs/yahoo.com.key;
+        ssl_certificate /etc/nginx/certs/yahoo-crt.pem;
+        ssl_certificate_key /etc/nginx/certs/yahoo-key.pem;
         
         ssl_protocols  TLSv1.1 TLSv1.2 TLSv1.3;
         ssl_ciphers    HIGH:!aNULL:!MD5;
@@ -483,44 +483,65 @@ server {
 
 ```
 
+<div dir="rtl">
 
+با کانفیگ google.com یک تفاوت ریز دارد: متغیری داریم به اسم
 
+</div>
 
+`client_max_body_size`
 
+<div dir="rtl">
 
+چرا؟
 
+ممکن است در هنگام کار با وردپرس، بخواهند روی آن فایلی را آپلود کنند. ما با این متغیر، سقف مجاز آپلود را افزایش میدهیم تا این امر راحتتر صورت پذیرد.
 
+در کانفیگ قبلی، ما فقط در آدرس phonebook/ با proxy_pass کار میکردیم اما در اینجا تمام درخواست ها را به سمت وردپرس میفرستیم و با nginx کار خاصی انجام نمیدهیم.
 
+سرتیفیکیت های متناظر yahoo را برای این کانفیگ قرار میدهیم و در نهایت nginx را reload میکنیم.
 
+</div>
 
+```bash
+nginx -t
+nginx -s reload
+```
 
+<div dir="rtl">
 
+سوال پیش می‌آید که چگونه میتوانیم نتیجه کارها را ببینیم. ما که واقعا روی گوگل و یاهو کار نکرده ایم؟
 
+در LPIC1 خوانده بودیم که هربار ما میخواهیم یک سایت یا آدرس را صدا بزنیم، ابتدا باید آیپی آن را پیدا کنیم تا بتوانیم متصل شویم. در هنگام پیدا کردن آیپی، دو فایل بررسی میشوند (به ترتیب اولویت):
 
+</div>
 
+- `/etc/hosts`
+- `/etc/resolv.conf`
 
+<div dir="rtl">
 
+و اگر آیپی آدرس مورد نظر ما در فایل hosts باشد، همان را برای ما صدا میزند و به سراغ DNS نمیرود.
 
+از همین نکته استفاده میکنیم و آیپی سرور nginx را برابر با آدرس های google.com , yahoo.com قرار میدهیم:
 
+</div>
 
+```bash
+vim /etc/hosts
+```
 
+```
+188.121.122.228 google.com yahoo.com
+```
 
+<div dir="rtl">
 
+اکنون میتوان با صدا زدن دامنه ها، محتوای مورد نظر را مشاهده کرد.
 
+</div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+<div dir="rtl">
 <hr>
 
 ### نصب و تنظیمات لازم برای فایروال IPTABLES
