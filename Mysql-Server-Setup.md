@@ -26,7 +26,7 @@ sudo dhclient eth1
 </div>
 
 یک حدس احتمالی برای دلیل وقوع این مشکل درست نبودن ساعت سیستم بود. برای حل این موضوع مطابق
- [اینجا](https://github.com/arvan-sistan/prj1-rest-api/wiki/Gateway-Server-Configuration#2-%D9%86%D8%B5%D8%A8-ntp-%D9%88-%D8%AA%D9%86%D8%B8%DB%8C%D9%85-timezone-%D8%B3%DB%8C%D8%B3%D8%AA%D9%85) 
+ [اینجا](https://github.com/arvan-sistan/prj1-rest-api/wiki/NTP-Configuration#%D9%86%D8%B5%D8%A8-ntp-%D9%88-%D8%AA%D9%86%D8%B8%DB%8C%D9%85-timezone-%D8%B3%DB%8C%D8%B3%D8%AA%D9%85) 
 عمل کردیم.  
 
 راهکار سوم استفاده از netplan بود. برای این کار باید فایل 50-cloud-init.yaml را تغییر دهیم.
