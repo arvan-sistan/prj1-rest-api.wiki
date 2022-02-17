@@ -230,7 +230,7 @@ mkdir -p /etc/nginx/certs
 mv yahoo-key.pem yahoo-crt.pem google-crt.pem google-key.pem /etc/nginx/certs
 ```
 
-<br><br>
+<br><br><hr>
 <div dir="rtl">
 
 ### نوشتن config برای nginx
@@ -408,6 +408,118 @@ touch index.html
 ```
 
 <div dir="rtl">
+
+پس از ذخیره فایل کانفیگ، باید آن را به nginx معرفی کنیم. این کار را به دو طریق می توان انجام داد:
+
+- با reload کردن nginx
+- با restart کردن nginx
+
+تفاوت این دو در چیست؟
+
+هنگامی که شما reload کنید، ابتدا تنظیمات جدید بررسی میشوند و اگر مشکلی باشد، به شما ارور میدهد (این در حالی است که سیستم در حال کار است و به فعالیت آن خدشه ای وارد نمیشود. اما با restart کردن، کل پراسس kill شده و همه چیز از نو اجرا میشود. اگر کانفیگی که شما به سیستم اضافه کرده اید، دارای اشکال باشد، سیستم حین اجرا ارور میدهد و حتی اجرا هم نمیشود. 
+
+نکته دیگر اینکه: reload کردن باعث میشود که فقط کانفیگ سیستم دوباره لود شود و پراسس های درحال اجرا تغییر نکنند.
+
+پس راه درست، reload کردن آن است که با دستور زیر انجام میشود:
+
+</div>
+
+```bash
+nginx -t # for config test
+nginx -s reload # for reload
+```
+
+<div dir="rtl">
+
+دستور اولی که در خط بالا گفته ایم، کانفیگ را تست میکند و اگر مشکل داشته باشد ارور میدهد. بهتر است که پس از هربار ادیت فایل های کانفیگ، این دستور را بزنید تا تست شود.
+
+به سراغ کانفیگ دوم یعنی yahoo.com میرویم. در داکیومنت گفته شده که کاربر با زدن این آدرس، باید با یک سایت وردپرسی مواجه شود. از آنجایی که وردپرس برای اجرا نیاز به mysql دارد و ارتباط با این ابزار هم از سرور rest امکان پذیر است، پس باید وردپرس را روی سرور rest اجرا کرده و به صورت proxy_pass از nginx با آن تماس بگیریم. 
+
+کانفیگ ما به این صورت است:
+
+</div>
+
+```bash
+touch /etc/nginx/conf.d/yahoo.com.conf
+vim /etc/nginx/conf.d/yahoo.com.conf
+```
+
+/etc/nginx/conf.d/yahoo.com.conf:
+```
+server {
+    listen   *:80;
+    server_name  yahoo.com;
+    
+    location / {
+        return 302 https://$host$request_uri;
+    }
+}
+
+server {
+        listen         443 ssl;
+        server_name     yahoo.com;
+
+
+        error_log       /var/log/nginx/yahoo.com_error.log;
+        access_log      /var/log/nginx/yahoo.com_access.log;
+        
+        client_max_body_size 100M;
+        
+        ssl_certificate /etc/nginx/certs/yahoo.com.crt;
+        ssl_certificate_key /etc/nginx/certs/yahoo.com.key;
+        
+        ssl_protocols  TLSv1.1 TLSv1.2 TLSv1.3;
+        ssl_ciphers    HIGH:!aNULL:!MD5;
+
+
+        location / {
+                proxy_set_header        Host $host;
+                proxy_set_header        X-Real-IP $remote_addr;
+                proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header        X-Forwarded-Proto "https";
+                proxy_pass              http://192.168.0.11:80;
+        }
+}
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <hr>
 
