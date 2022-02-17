@@ -381,9 +381,75 @@ eth1
 
 
 
-- س
+- خط دوم به پکت‌های 
+
+
 </div>
 
 
 
 
+<div dir="rtl">
+</div>
+
+
+
+```bash
+
+$ iptables -t filter -A FORWARD -i eth2 -o eth0 -j ACCEPT
+$ iptables -t filter -A FORWARD -i eth0 -o eth2 -m state --state ESTABLISHED,RELATED -j ACCEPT
+$ iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+
+```
+
+
+<div dir="rtl">
+
+- خط اول 
+
+- خط دوم
+
+- خط سوم
+
+</div>
+
+```bash
+
+$ iptables -t nat -A POSTROUTING -o eth2 -j MASQUERADE
+$ iptables -t filter -A FORWARD -s 192.168.1.0/24 -d 192.168.0.0/24  -i eth1 -o eth2 -j ACCEPT
+$ iptables -t filter -A FORWARD -s 192.168.0.0/24 -d 192.168.1.0/24  -i eth2 -o eth1 -m state --state ESTABLISHED,RELATED  -j ACCEPT
+
+
+```
+
+
+<div dir="rtl">
+
+- خط اول 
+
+- خط دوم
+
+- خط سوم
+
+</div>
+
+
+```bash
+
+$ iptables -t filter -A FORWARD -i eth1 -o eth0 -j ACCEPT
+$ iptables -t filter -A FORWARD -i eth0 -o eth1 -m state --state ESTABLISHED,RELATED -j ACCEPT
+$ iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE 
+
+
+```
+
+
+<div dir="rtl">
+
+- خط اول 
+
+- خط دوم
+
+- خط سوم
+
+</div>
