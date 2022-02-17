@@ -1,18 +1,18 @@
 # Gunicorn | 🦄
 ## What is Gunicorn ?
-```css
+
 Gunicorn 'Green Unicorn' is a Python WSGI (Web Server Gateway Interface) HTTP Server for UNIX. It's a pre-fork worker model. The Gunicorn server is broadly compatible with various web frameworks, simply implemented, light on server resources, and fairly speedy.
-```
+
 
 ## What is WSGI ?
-```css
+
 WSGI is the Web Server Gateway Interface. It is a specification that describes how a web server communicates with web applications, and how web applications can be chained together to process one request.
-```
+
 
 ## How I can use it ?
-```css
+
 In this project I write an flask api, so I can run my api with this WSGI server
-```
+
 ![](./gunicorn.jpg)
 
 Installation
