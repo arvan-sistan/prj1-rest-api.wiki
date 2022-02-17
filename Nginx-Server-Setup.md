@@ -556,6 +556,7 @@ root@prj1-nginx:~#
 
 ```
 
+<hr>
 <div dir="rtl">
 
 ### ست کردن آیپی داخلی
