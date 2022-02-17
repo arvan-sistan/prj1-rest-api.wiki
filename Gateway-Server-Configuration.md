@@ -235,5 +235,46 @@ false
 $ sudo apt update
 $ sudo apt install resolvconf
 ```
+<div dir="rtl">
+
+پس اتمام نصب این پکیج
+systemd
+سرویس
+resolvconf.service
+را به صورت خودکار فعال ‌می‌کند ما برای اطمینان از اینکه پس از ریبوت سرور از کانفیگ مورد نظر ما را تنظیم کند
+کامند‌های زیر را اجرا می‌کنم.
+</div>
+```bash
+$ sudo systemctl start resolvconf.service
+$ sudo systemctl enable resolvconf.service
+```
+<div dir="rtl">
+اکنون در مسیر زیر 
+DNS
+های مورد نظر را قرار می‌دهیم.
+</div>
+```bash
+$ vi /etc/resolvconf/resolv.conf.d/head
+
+nameserver 1.1.1.1
+nameserver 8.8.8.8
+nameserver 3.3.3.3
+nameserver 4.2.2.4
+```
+
+<div dir="rtl">
+پس از ذخیره تغییرات و ری‌استارت کردن سرویس‌ مورد نظر
+DNS
+ها در فایل
+/etc/resolv.conf
+به صورت دائمی قرار می‌گیرند و پس از 
+reboot
+نیز پابرجا هستند
+</div>
+‍‍```bash
+$ sudo systemctl restart resolvconf.service
+$ sudo systemctl restart systemd-resolved.service
+```
+
 
 
