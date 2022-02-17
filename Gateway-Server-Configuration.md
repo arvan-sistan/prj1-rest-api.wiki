@@ -118,7 +118,74 @@ systemctl restart ntp
 <hr>
 <div dir="rtl">
 
-### 3. تنظیمات شبکه داخلی 
+### 3. تنظیم DNS دائمی
+
+پکیج resolvconf را نصب می‌کنیم.
+
+</div>
+
+```bash
+$ sudo apt update
+$ sudo apt install resolvconf
+```
+<div dir="rtl">
+
+پس اتمام نصب این پکیج
+systemd
+سرویس
+resolvconf.service
+را به صورت خودکار فعال ‌می‌کند ما برای اطمینان از اینکه پس از ریبوت سرور از کانفیگ مورد نظر ما را تنظیم کند
+کامند‌های زیر را اجرا می‌کنم.
+</div>
+
+```bash
+
+$ sudo systemctl start resolvconf.service
+$ sudo systemctl enable resolvconf.service
+
+```
+
+<div dir="rtl">
+اکنون در مسیر زیر 
+DNS
+های مورد نظر را قرار می‌دهیم.
+
+</div>
+
+```bash
+
+$ vi /etc/resolvconf/resolv.conf.d/head
+
+nameserver 1.1.1.1
+nameserver 8.8.8.8
+nameserver 3.3.3.3
+nameserver 4.2.2.4
+
+```
+
+<div dir="rtl">
+
+پس از ذخیره تغییرات و ری‌استارت کردن سرویس‌ مورد نظر
+DNS
+ها در فایل
+/etc/resolv.conf
+به صورت دائمی قرار می‌گیرند و پس از 
+reboot
+نیز پابرجا هستند
+
+</div>
+
+```bash
+
+$ sudo systemctl restart resolvconf.service
+$ sudo systemctl restart systemd-resolved.service
+```
+
+
+<hr>
+<div dir="rtl">
+
+### 4. تنظیمات شبکه داخلی 
 
 برای تنظیم IP استاتیک بر روی interface های این سرور باید داخل مسیر  /etc/netplan
 قرار بگیریم و فایل  50-cloud-init.yaml را تغییر دهیم
@@ -221,70 +288,15 @@ false
 
 ```
 
-<hr>
 <div dir="rtl">
 
-### 4. تنظیم DNS دائمی
-
-پکیج resolvconf را نصب می‌کنیم.
+پس از ذخیره تغیرات انجام شده دستور زیر را اجرا کرده تا تغییرات اعمال شود.
 
 </div>
 
-```bash
-$ sudo apt update
-$ sudo apt install resolvconf
-```
-<div dir="rtl">
-
-پس اتمام نصب این پکیج
-systemd
-سرویس
-resolvconf.service
-را به صورت خودکار فعال ‌می‌کند ما برای اطمینان از اینکه پس از ریبوت سرور از کانفیگ مورد نظر ما را تنظیم کند
-کامند‌های زیر را اجرا می‌کنم.
-</div>
 
 ```bash
-
-$ sudo systemctl start resolvconf.service
-$ sudo systemctl enable resolvconf.service
-
-```
-
-<div dir="rtl">
-اکنون در مسیر زیر 
-DNS
-های مورد نظر را قرار می‌دهیم.
-
-</div>
-
-```bash
-
-$ vi /etc/resolvconf/resolv.conf.d/head
-
-nameserver 1.1.1.1
-nameserver 8.8.8.8
-nameserver 3.3.3.3
-nameserver 4.2.2.4
-
-```
-
-<div dir="rtl">
-
-پس از ذخیره تغییرات و ری‌استارت کردن سرویس‌ مورد نظر
-DNS
-ها در فایل
-/etc/resolv.conf
-به صورت دائمی قرار می‌گیرند و پس از 
-reboot
-نیز پابرجا هستند
-
-</div>
-
-```bash
-
-$ sudo systemctl restart resolvconf.service
-$ sudo systemctl restart systemd-resolved.service
+netplan apply
 ```
 
 <hr>
