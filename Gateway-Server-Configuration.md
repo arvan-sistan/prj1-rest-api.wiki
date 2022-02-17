@@ -114,9 +114,8 @@ systemctl restart ntp
 
 </div>
 
-<div dir="rtl">
 
-
+<hr>
 <div dir="rtl">
 
 ### 3. تنظیمات شبکه داخلی 
@@ -169,3 +168,71 @@ network:
             set-name: eth2
 
 ```
+<div dir="rtl">
+
+فایل مورد نظر را باید طوری تغییر دهیم که با شبکه‌های خصوصی مورد نظر که در پنل آروان ساختیم مطابقت داشته باشد
+با توجه به مک آدرس آن‌ها متوجه می‌شویم که کدام
+interface
+به کدام شبکه مربوط است
+
+</div>
+
+
+| Interface        | MAC Address    |    Gateway IP        |      Subnet     |
+| ------------- |:-----------------:| --------------------:|----------------:|
+| eth1          | fa:16:3e:55:62:20 | 192.168.1.12         | 192.168.1.0/24
+| eth2          | fa:16:3e:ad:1a:67 | 192.168.0.12         | 192.168.1.0/24
+
+<div dir="rtl">
+پس نیاز داریم تا برای این 
+interface
+ها
+IP
+استاتیک مورد نظر را مشخص کنیم. 
+برای این کار این فایل را به صورت زیر تغییر می‌دهیم
+
+از آنجا که به دنبال تنظیم آی‌پی استاتیک هستیم
+dhcp4 را
+false
+قرار می‌دهیم
+
+</div>
+
+```bash
+        eth1:
+            dhcp4: false
+            addresses:
+                - 192.168.1.12/24
+            nameservers:
+                addresses: [8.8.8.8,3.3.3.3]
+            match:
+                macaddress: fa:16:3e:55:62:20
+            mtu: 1600
+            set-name: eth1
+        eth2:
+            dhcp4: false
+            addresses:
+                - 192.168.0.12/24
+            nameservers:
+                addresses: [3.3.3.3]
+            match:
+                macaddress: fa:16:3e:ad:1a:67 
+            mtu: 1600 
+            set-name: eth2
+
+```
+
+<hr>
+<div dir="rtl">
+
+### 4. تنظیم DNS دائمی
+
+پکیج resolvconf را نصب می‌کنیم.
+
+</div>
+
+```bash
+$ sudo apt update
+$ sudo apt install resolvconf
+```
+
