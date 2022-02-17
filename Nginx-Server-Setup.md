@@ -61,7 +61,8 @@ reboot
 
 
 ```bash
-sudo echo "deb https://nginx.org/packages/ubuntu/ $(cat /etc/os-release  | grep UBUNTU_CODENAME | cut -d '=' -f2) nginx" > /etc/apt/sources.list.d/nginx.list
+echo "deb https://nginx.org/packages/ubuntu/ $(cat /etc/os-release  | grep UBUNTU_CODENAME | cut -d '=' -f2) nginx" > \
+ /etc/apt/sources.list.d/nginx.list
 
 apt-key adv --keyserver keyserver.ubuntu.com --recv-keys ABF5BD827BD9BF62
 
@@ -90,7 +91,7 @@ systemctl enable nginx
 
 <hr>
 
-### نوشتن config برای nginx
+### ساخت SSL certificate
 
 طبق داکیومنت پروژه، ما باید دو دامنه را روی سرور انجین ایکس میزبانی کنیم: 
 
@@ -197,7 +198,7 @@ State or Province Name (full name) [Some-State]:Tehran
 Locality Name (eg, city) []:Tehran
 Organization Name (eg, company) [Internet Widgits Pty Ltd]:Chellekhouneh
 Organizational Unit Name (eg, section) []:sistan
-Common Name (e.g. server FQDN or YOUR name) []:google.com
+Common Name (e.g. server FQDN or YOUR name) []:yahoo.com
 Email Address []:info@google.com
 ```
 
@@ -242,6 +243,8 @@ mv yahoo-key.pem yahoo-crt.pem google-crt.pem google-key.pem /etc/nginx/certs
 
 <br><br>
 <div dir="rtl">
+
+### نوشتن config برای nginx
 
 نوبت به نوشتن کانفیگ nginx میرسد. به مسیر زیر بروید و اولین فایل کانفیگ را بسازید:
 
