@@ -63,7 +63,7 @@ network:
 
 توضیحات روندهای طی شده روی این فایل را می‌توانید از
 [اینجا](https://github.com/arvan-sistan/prj1-rest-api/wiki/Nginx-Server-Setup#%D8%B3%D8%AA-%DA%A9%D8%B1%D8%AF%D9%86-%D8%A2%DB%8C%D9%BE%DB%8C-%D8%AF%D8%A7%D8%AE%D9%84%DB%8C)
-بخوانید.
+بخوانید با این تفاوت که سرور mysql نیازی به nameserver ندارد.
 
 <hr>
 
