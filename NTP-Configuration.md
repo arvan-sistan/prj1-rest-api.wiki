@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 ###  نصب ntp و تنظیم timezone سیستم
 
 ابتدا باید timezone سیستم را از UTC به Asia/Tehran تغییر دهیم:
