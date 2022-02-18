@@ -563,6 +563,11 @@ nginx -t
 nginx -s reload
 ```
 
+- _How To install Wordpress?_
+
+https://www.cloudbooklet.com/install-wordpress-with-nginx-reverse-proxy-to-apache-on-ubuntu-18-04-google-cloud/
+
+
 <div dir="rtl">
 
 سوال پیش می‌آید که چگونه میتوانیم نتیجه کارها را ببینیم. ما که واقعا روی گوگل و یاهو کار نکرده ایم؟
