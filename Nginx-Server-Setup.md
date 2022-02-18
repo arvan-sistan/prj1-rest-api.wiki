@@ -457,36 +457,82 @@ vim /etc/nginx/conf.d/yahoo.com.conf
 server {
     listen   *:80;
     server_name  yahoo.com;
-    
+
     location / {
         return 302 https://$host$request_uri;
     }
 }
 
 server {
-        listen         443 ssl;
+        listen          443 ssl;
         server_name     yahoo.com;
 
 
         error_log       /var/log/nginx/yahoo.com_error.log;
         access_log      /var/log/nginx/yahoo.com_access.log;
-        
+
         client_max_body_size 100M;
-        
-        ssl_certificate /etc/nginx/certs/yahoo-crt.pem;
-        ssl_certificate_key /etc/nginx/certs/yahoo-key.pem;
-        
-        ssl_protocols  TLSv1.1 TLSv1.2 TLSv1.3;
-        ssl_ciphers    HIGH:!aNULL:!MD5;
+
+        ssl_certificate /etc/nginx/certs/yahoo.com.crt;
+        ssl_certificate_key /etc/nginx/certs/yahoo.com.key;
+
+        ssl_protocols   TLSv1.1 TLSv1.2 TLSv1.3;
+        ssl_ciphers     HIGH:!aNULL:!MD5;
 
 
-        location / {
-                proxy_set_header        Host $host;
-                proxy_set_header        X-Real-IP $remote_addr;
-                proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
-                proxy_set_header        X-Forwarded-Proto "https";
-                proxy_pass              http://192.168.0.11:80;
-        }
+    index index.php;
+
+    location / {
+        try_files $uri @apache;
+    }
+
+    location ~ ^/\.user\.ini {
+        deny all;
+    }
+   location ~*  \.(svg|svgz)$ {
+        types {}
+        default_type image/svg+xml;
+    }
+
+    location = /favicon.ico {
+        log_not_found off;
+        access_log off;
+    }
+
+    location = /robots.txt {
+        allow all;
+        log_not_found off;
+        access_log off;
+    }
+
+    location @apache {
+        proxy_set_header X-Real-IP  $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Host $host;
+        proxy_pass http://192.168.0.11:8081;
+    }
+
+    location ~[^?]*/$ {
+        proxy_set_header X-Real-IP  $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Host $host;
+        proxy_pass http://192.168.0.11:8081;
+    }
+    location ~ \.php$ {
+        proxy_set_header X-Real-IP  $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Host $host;
+        proxy_pass http://192.168.0.11:8081;
+    }
+
+    location ~/\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
 }
 
 ```
@@ -506,6 +552,7 @@ server {
 ممکن است در هنگام کار با وردپرس، بخواهند روی آن فایلی را آپلود کنند. ما با این متغیر، سقف مجاز آپلود را افزایش میدهیم تا این امر راحتتر صورت پذیرد.
 
 در کانفیگ قبلی، ما فقط در آدرس phonebook/ با proxy_pass کار میکردیم اما در اینجا تمام درخواست ها را به سمت وردپرس میفرستیم و با nginx کار خاصی انجام نمیدهیم.
+البته یک سری تنظیمات دیگر هم تعبیه شده که مربوط به خود وردپرس است و نویسنده فقط کپی کرده است.
 
 سرتیفیکیت های متناظر yahoo را برای این کانفیگ قرار میدهیم و در نهایت nginx را reload میکنیم.
 
