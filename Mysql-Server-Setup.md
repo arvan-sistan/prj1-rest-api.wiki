@@ -205,6 +205,18 @@ etc/init.d/mysql/
 
 </div>
 
+**اما روش بهتر برای این کار**
+
+روش بالا روش درستی است و جواب می‌دهد اما از آنجا که کمی قدیمی است، استفاده از systemctl و روش پایین بیشتر توصیه می‌شود.
+
+<div dir="ltr">
+
+```
+sudo systemctl start mysql.service
+sudo systemctl enable mysql.service
+```
+</div>
+
 
 <hr>
 
@@ -242,7 +254,7 @@ echo "file ${name} created" >> $log_file
 echo "$(date +"%Y-%m-%d_%I-%M"): end backup" >> $log_file
 
 echo "$(date +"%Y-%m-%d_%I-%M"): start syncing" >> $log_file
-rsync -a --delete /home/ubuntu/mysql-backups/ ubuntu@192.168.0.12:/opt/db-backup 2>> $log_file
+rsync -a --delete /home/ubuntu/mysql-backups/ ubuntu@192.168.1.12:/opt/db-backup 2>> $log_file
 echo "$(date +"%Y-%m-%d_%I-%M"): end syncing" >> $log_file
 
 date >> $dir/../log-backup-db.log
