@@ -8,7 +8,7 @@ pip install SQLAlchemy         ## We need this library for exception handling
 pip install PyMySQL            ## This library is a database interface/connector for all SQL databases
 ```
 
-### Connecting sqlAlchemy to the flask application
+## Connecting to DB
 
 ```py
 from flask_sqlalchemy import SQLAlchemy
