@@ -299,6 +299,8 @@ iptables -I INPUT -p tcp --dport 3306 -s 192.168.1.12 -j ACCEPT
 ```
 </div>
 
+قوانین تعریف شده در INPUT chain مربوط به مواقعی هستند که مقصد پکت‌ها سوکت‌های لوکال هستند که در مورد سرور mysql قوانین مورد نیاز همگی در این مورد هستند.
+
 همچنین برای اعمال قوانین دیگر مورد نیاز هم از دستورات زیر استفاده می‌کنیم:
 
 <div dir="ltr">
@@ -315,8 +317,24 @@ iptables -A INPUT -j DROP
 * دستور اول:
 تمام درخواست‌هایی که روی پورت 22 (پورت مربوط به ssh) می‌آیند را از این سد رد کن. توجه کنید که بدلیل استفاده از ssh-key دسترسی ssh از این طریق محدود شده است.
 * دستور دوم:
+پس از اعمال دستور چهارم در صورتی که این دستور وجود نداشته باشد نخواهیم توانست به خودمان پینگ داشته باشیم. با این دستور به پکت‌هایی که با پروتکل icmp جابه‌جا می‌شوند اجازه جابه‌جایی می‌دهیم.
+
+<div dir="ltr">
+
+> ICMP is used by network devices, including routers, to send error messages and operational information indicating success or failure when communicating with another IP address, for example, when an error is indicated when a requested service is not available or that a host or router could not be reached.
+
+</div>
 
 * دستور سوم:
+با این دستور اجازه‌ی برقراری ارتباطاتی که خودمان شروع‌کننده‌اش بوده‌ایم مثل دسترسی به اینترنت را می‌دهیم.
+
+<div dir="ltr">
+
+> ESTABLISHED -- meaning that the packet is associated with a connection which has seen packets in both directions,
+> 
+> RELATED -- meaning that the packet is starting a new connection, but is associated with an existing connection, such as an FTP data transfer, or an ICMP error.
+
+</div>
 
 * دستور چهارم:
 با این دستور تمام حالت‌هایی که توسط ۴ دستور بالایی آن پوشش داده نمی‌شوند محدود می‌شوند ( DROP می‌شوند).
