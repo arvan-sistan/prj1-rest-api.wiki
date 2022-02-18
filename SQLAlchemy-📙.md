@@ -1,5 +1,3 @@
-## SQLAlchemy 📙
-
 SQLAlchemy is the Python SQL toolkit and Object Relational Mapper that gives application developers the full power and flexibility of SQL.
 
 In the Flask API project I use this library for working with MySql database, at the first we need to install this library with `pip`
