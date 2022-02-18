@@ -333,8 +333,10 @@ rule
 
 ```bash
 iptables -t nat -I PREROUTING -p tcp -d 188.121.121.148 --dport 3022 -j DNAT --to-destination 192.168.0.11:22
+iptables -t nat -I POSTROUTING -p tcp -d 192.168.0.0/24 -j SNAT --to-source 192.168.0.12
 
-iptables -t nat -I PREROUTING -p tcp -d 188.121.121.148 --dport 3122 -j DNAT --to-destination 192.168.1.11:22
+iptables -t nat -I PREROUTING -p tcp -d 188.121.121.148 --dport 3122 -j DNAT --to-destination 192.168.1.11:22 \ 
+iptables -t nat -I POSTROUTING -p tcp -d 192.168.1.0/24 -j SNAT --to-source 192.168.1.12
 
 ```
 
