@@ -81,7 +81,7 @@ systemctl enable nginx
 
 ------------
 
-البته [این](https://www.nginx.com/resources/wiki/start/topics/tutorials/install/#ubuntu-ppa) برای دیسترو اوبونتو مناسبتر است.
+البته [این روش](https://www.nginx.com/resources/wiki/start/topics/tutorials/install/#ubuntu-ppa) برای دیسترو اوبونتو مناسبتر است.
 
 <hr>
 
