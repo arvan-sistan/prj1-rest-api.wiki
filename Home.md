@@ -7,8 +7,7 @@ We also configured Nginx webserver.
 You can view the PRD by downloading [this PDF](https://github.com/arvan-sistan/wiki/blob/main/chelle-khoone-1.pdf)
 
 Sistan team members are:
- - [Mahdi Noorbala](https://github.com/orgs/arvan-sistan/people/noorbala7418)
+ - [Mahdi Azari -- TeamLead](https://github.com/orgs/arvan-sistan/people/MehdiAzari)
  - [Mohammad Javad Hosseini](https://github.com/orgs/arvan-sistan/people/vector-mj)
  - [Hasti Karimi](https://github.com/orgs/arvan-sistan/people/Hasti-K)
- - [Mahdi Azari](https://github.com/orgs/arvan-sistan/people/MehdiAzari)
-
+ - [Mahdi Noorbala](https://github.com/orgs/arvan-sistan/people/noorbala7418)
