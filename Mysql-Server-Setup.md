@@ -102,17 +102,16 @@ sudo apt install mysql-server
 ```
 mysql> CREATE DATABASE phase1;
 mysql> CREATE USER flask@'192.168.0.%' IDENTIFIED BY 'flask_password';
-mysql> GRANT ALL PRIVILEGES ON phase1.* TO flask@'192.168.0.%';
+mysql> GRANT ALL PRIVILEGES ON phase1.* TO flask@'%';
 mysql> FLUSH PRIVILEGES;
 
 ```
 
 </div>
-این به این معناست که هر کسی با آیپی‌ای که با .192.168.0 شروع شود (به خاطر % که در قسمت آخر آیپی گذاشتیم) با یوزرنیمِ  flask و با پسورد این یوزر می‌تواند به دیتابیس phase1 دسترسی داشته باشد.  
+این به این معناست که هر کسی با هر آیپی‌ای (به خاطر % که در قسمت آخر آیپی گذاشتیم) با یوزرنیمِ  flask و با پسورد این یوزر می‌تواند به دیتابیس phase1 دسترسی داشته باشد.  
 
 برای wordpress هم می‌توان مشابها این روندها را طی کرد.  
 
-* توجه کنید که آیپی شروع شده با 192.168.0 عضو شبکه خصوصی Rest_Net خواهد بود.
 
 #### امن کردن mysql
 
