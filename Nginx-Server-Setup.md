@@ -78,6 +78,11 @@ systemctl enable nginx
 
 خط ششم: سرویس nginx را enable میکنیم تا در صورت خاموشی برای سرور، سیستم در هنگام بوت، این نرم افزار را اجرا بکند (به صورت اتوماتیک).
 
+
+------------
+
+البته [این](https://www.nginx.com/resources/wiki/start/topics/tutorials/install/#ubuntu-ppa) برای دیسترو اوبونتو مناسبتر است.
+
 <hr>
 
 ### ساخت SSL certificate
