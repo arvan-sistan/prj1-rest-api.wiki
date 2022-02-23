@@ -110,8 +110,27 @@ mysql> FLUSH PRIVILEGES;
 </div>
 این به این معناست که هر کسی با هر آیپی‌ای (به خاطر % که در قسمت آخر آیپی گذاشتیم) با یوزرنیمِ  flask و با پسورد این یوزر می‌تواند به دیتابیس phase1 دسترسی داشته باشد.  
 
-برای wordpress هم می‌توان مشابها این روندها را طی کرد.  
+برای wordpress هم می‌توان مشابها این روندها را طی کرد.
 
+حال لازم است mysql bind address را از لوکال هاست تغییر بدهیم تا بتواند وصل شدن از شبکه‌های دیگر را نیز بپذیرد.  
+
+برای این کار فیلد bind address در فایل etc/mysql/mysql.conf.d/mysqld.cnf/ را به شکل زیر تغییر می‌دهیم:  
+
+
+
+<div dir="ltr">
+
+```
+# Instead of skip-networking the default is now to listen only on
+# localhost which is more compatible and is not less secure.
+bind-address		= 0.0.0.0
+mysqlx-bind-address	= 127.0.0.1
+#
+```
+
+</div>
+
+مقدار پیشفرض این فیلد 127.0.0.1 یا لوکال هاست است. با این کار هر کامپیوتری که بتواند به این سرور از طریق پورت مربوط راه پیدا کند، امکان این را دارد که به mysql وصل شود.
 
 #### امن کردن mysql
 
