@@ -43,7 +43,7 @@ GSSAPIAuthentication no # خاموش میکنیم چون نیازی به این 
 
 AllowAgentForwarding no # جلوگیری از ذخیره کردن کلید رمزگشایی شده یوزر در مموری
 AllowTcpForwarding no # برای پیچیده کردن فرایند تونل زدن
-X11Forwarding yes # جلوگیری از اجرای برنامه های گرافیکی در سرور
+X11Forwarding no # جلوگیری از اجرای برنامه های گرافیکی در سرور
 
 ```
 
