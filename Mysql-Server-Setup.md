@@ -169,6 +169,8 @@ mysql> FLUSH PRIVILEGES;
 ```
 </div>
 
+https://stackoverflow.com/questions/43094726/your-password-does-not-satisfy-the-current-policy-requirements
+
 #### اضافه کردن جدول phonebook با ویژگی‌های خواسته شده
 
 <div dir="ltr">
